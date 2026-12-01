@@ -277,7 +277,7 @@ var modelFlagKinds = map[string]bool{
 	"hermes":   true,
 	"pi":       true,
 	// The Herdr app's name for agy, which the TUI calls agy: hc runs it
-	// (host.oddKinds), the TUI would not.
+	// (host.agyArgv), the TUI would not.
 	"antigravity": true,
 }
 
@@ -285,24 +285,27 @@ var modelFlagKinds = map[string]bool{
 func KindAcceptsModel(kind string) bool { return modelFlagKinds[kind] }
 
 // promptArgKinds are the agent kinds the hc host can run: they take their
-// first message at launch (antigravity's through a flag, host.oddKinds), and they report their state to hc
-// (OSC 7501), without which a run can't be told done from stuck. Measured on
-// 2026-10-30: claude and pi report; opencode reports nothing; codex is
-// assumed from its CLI, not measured. grok, on 2026-11-01: reports working
-// through every tool call and done once it ends, counting its turn then, as
-// pi does. Herdr's TUI watches agents' screens
-// itself, which is why it supports more of them.
+// first message at launch (antigravity's through a flag, host.agyArgv), and
+// they report their state to hc (OSC 7501), without which a run can't be told
+// done from stuck. Measured on 2026-10-30: claude and pi report; opencode
+// reports nothing; codex is assumed from its CLI, not measured. grok, on
+// 2026-11-01: reports working through every tool call and done once it ends,
+// counting its turn then, as pi does. antigravity (agy 1.5.21), on 2026-12-01
+// on the Mac and the box: idle, then working through every tool call, done
+// once it ends, counting its turn then; blocked on a permission (its folder
+// trust, or a command to approve); on the Mac, error with its message when
+// its backend can't be reached. Herdr's TUI watches agents' screens itself,
+// which is why it supports more of them.
 var promptArgKinds = map[string]bool{
-	"claude": true,
-	"codex":  true,
-	"grok":   true,
-	"pi":     true,
-	// TODO(GAI-1845): not measured yet; agy isn't logged in on either machine.
+	"claude":      true,
+	"codex":       true,
+	"grok":        true,
+	"pi":          true,
 	"antigravity": true,
 }
 
-// KindTakesPromptArg reports whether this agent kind takes its prompt as a
-// trailing argument.
+// KindTakesPromptArg reports whether the hc host can hand this agent kind its
+// prompt at launch and watch it to the end.
 func KindTakesPromptArg(kind string) bool { return promptArgKinds[kind] }
 
 // Dir is where automations.yaml lives.

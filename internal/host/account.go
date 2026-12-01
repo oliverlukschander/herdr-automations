@@ -15,9 +15,6 @@ import (
 // Work board writes to every machine). Without either it is plain claude, on
 // the machine's own login.
 func launcher(a config.Automation, home string) []string {
-	if command := oddKinds[a.Agent].command; command != "" {
-		return []string{command}
-	}
 	if a.Agent != "claude" {
 		return []string{a.Agent}
 	}

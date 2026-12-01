@@ -241,13 +241,24 @@ the link.
 
 Under `backend: hc`, a run needs an agent that takes its prompt as an argument and
 reports its state to herdr-core, or a finished run can't be told from a stuck one:
-`claude`, `grok` and `pi` (measured), `codex` (assumed, untested). The form offers the ones
+`claude`, `grok`, `pi` and `antigravity` (measured), `codex` (assumed, untested). The form offers the ones
 installed. Other kinds are refused when the file loads; the TUI, which reads agents'
 screens itself, runs them all. `workflow:` and `session:`
 belong to the TUI and are refused too; `command:` runs a shell command in the run's
 terminal instead, with no agent, done on exit 0 and failed otherwise. The app closes
 its pane when it exits, so a failure shows only its exit code in the inbox. A daemon started by a TUI session still exits
 with the last one under `backend: herdr`; the login service never does.
+
+`antigravity` is the Herdr app's name for Google's Antigravity CLI, which hc starts as
+`agy`, its prompt as `-i <prompt>`. agy asks whether to trust any folder its settings
+don't list exactly, parents not counting, which would stop every worktree run, so hc
+passes `--settings '{"trustedWorkspaces":["<the run's folder>"]}'` for that session;
+nothing is saved. A `--settings` of your own in `agent_args` is passed instead, not
+merged: list the run's folder in it yourself, or the run waits on the question. Its models
+carry their effort (`gemini-4-neon-medium`; `agy models` lists them), and a name agy
+doesn't know runs on its default model rather than failing. Unattended, agy asks before
+commands its Auto mode doesn't approve; on Linux that mode needs a terminal sandbox
+(unprivileged user namespaces), and without one every command waits for approval.
 
 ## How a run works
 

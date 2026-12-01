@@ -22,7 +22,10 @@ the agent's own message.
 
 ## Consequences
 
-- A typo'd model surfaces as a failed run, not a diagnostic.
+- A typo'd model surfaces as a failed run, not a diagnostic. Not under
+  `antigravity`: agy runs a name it doesn't know on its default model
+  (measured 2026-12-01), so there a typo surfaces nowhere: the run succeeds
+  on another model.
 - `modelFlagKinds` still needs updating when a new agent kind appears.
 - `modelFlagKinds` is a known-good allowlist, not a safety gate: `herdr agent
   start --kind` accepts far more kinds than this table lists (22, as of Herdr
