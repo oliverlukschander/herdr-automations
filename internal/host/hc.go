@@ -197,7 +197,19 @@ func hcArgv(a config.Automation, home string) ([]string, error) {
 		return nil, fmt.Errorf("agent %q cannot take its prompt under backend: hc yet", a.Agent)
 	}
 	argv := append(launcher(a, home), agentArgs(a)...)
+	if flag := oddKinds[a.Agent].promptFlag; flag != "" {
+		argv = append(argv, flag)
+	}
 	return append(argv, a.Prompt), nil
+}
+
+// oddKinds are the kinds hc can't start as `<kind> … <prompt>`. Herdr's
+// program table, whose keys the panel writes, names antigravity after the
+// product; its command is agy, which takes its first message as -i
+// (--prompt-interactive): that keeps it open after the turn, as the others
+// are, where -p would print the answer and exit.
+var oddKinds = map[string]struct{ command, promptFlag string }{
+	"antigravity": {"agy", "-i"},
 }
 
 var appSlugRe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)

@@ -263,6 +263,8 @@ func TestHCStartsClaudeCodeAsItsAccount(t *testing.T) {
 		{"claude", "it@golf.at", `{"default":"a@x.at"}`, "claude-as|it@golf.at|--model|sonnet|Triage the issues"},
 		{"claude", "", "", "claude|--model|sonnet|Triage the issues"},
 		{"grok", "", `{"default":"a@x.at"}`, "grok|--model|sonnet|Triage the issues"},
+		// Herdr's name for agy, which takes its first message as -i.
+		{"antigravity", "", `{"default":"a@x.at"}`, "agy|--model|sonnet|-i|Triage the issues"},
 	}
 	for _, c := range cases {
 		file := filepath.Join(home, ".config", "kaneo-work", "accounts.json")

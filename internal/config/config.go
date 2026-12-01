@@ -226,7 +226,7 @@ func (a *Automation) validate(backend Backend) error {
 		return fmt.Errorf("%s: command requires backend: hc", a.Name)
 	}
 	if a.Template == "" && a.Command == "" && backend == BackendHC && !KindTakesPromptArg(a.Agent) {
-		return fmt.Errorf("%s: agent %q cannot take its prompt under backend: hc yet (claude, codex, grok and pi can)", a.Name, a.Agent)
+		return fmt.Errorf("%s: agent %q cannot take its prompt under backend: hc yet (claude, codex, grok, pi and antigravity can)", a.Name, a.Agent)
 	}
 	if a.Workflow != "" && backend == BackendHC {
 		return fmt.Errorf("%s: workflow drives the Herdr TUI; it cannot run under backend: hc", a.Name)
@@ -276,13 +276,16 @@ var modelFlagKinds = map[string]bool{
 	"copilot":  true,
 	"hermes":   true,
 	"pi":       true,
+	// The Herdr app's name for agy, which the TUI calls agy: hc runs it
+	// (host.oddKinds), the TUI would not.
+	"antigravity": true,
 }
 
 // KindAcceptsModel reports whether this agent kind understands `--model`.
 func KindAcceptsModel(kind string) bool { return modelFlagKinds[kind] }
 
 // promptArgKinds are the agent kinds the hc host can run: they take their
-// first message as a trailing argument, and they report their state to hc
+// first message at launch (antigravity's through a flag, host.oddKinds), and they report their state to hc
 // (OSC 7501), without which a run can't be told done from stuck. Measured on
 // 2026-10-30: claude and pi report; opencode reports nothing; codex is
 // assumed from its CLI, not measured. grok, on 2026-11-01: reports working
@@ -294,6 +297,8 @@ var promptArgKinds = map[string]bool{
 	"codex":  true,
 	"grok":   true,
 	"pi":     true,
+	// TODO(GAI-1845): not measured yet; agy isn't logged in on either machine.
+	"antigravity": true,
 }
 
 // KindTakesPromptArg reports whether this agent kind takes its prompt as a

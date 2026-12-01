@@ -174,6 +174,8 @@ func TestModelFlagKindsAreKindsHerdrKnows(t *testing.T) {
 		"opencode": true, "copilot": true, "kimi": true, "kiro": true, "droid": true,
 		"amp": true, "grok": true, "hermes": true, "kilo": true, "qodercli": true,
 		"qwen": true, "maki": true,
+		// Not the TUI's: the Herdr app's name for agy, run under hc only.
+		"antigravity": true,
 	}
 	for kind := range modelFlagKinds {
 		if !herdrKnows[kind] {
@@ -493,9 +495,9 @@ func TestCloseWhenNoActionNeedsTheHCBackend(t *testing.T) {
 	}
 }
 
-// The kinds measured to report their state to hc, grok last (2026-11-01).
+// The kinds measured to report their state to hc, antigravity last.
 func TestHCLoadsTheAgentsThatReportTheirState(t *testing.T) {
-	for _, kind := range []string{"claude", "codex", "grok", "pi"} {
+	for _, kind := range []string{"claude", "codex", "grok", "pi", "antigravity"} {
 		withConfig(t, "backend: hc\nautomations:\n  - {name: a, cron: \"@daily\", repo: /x, prompt: p, agent: "+kind+", model: m}\n")
 		cfg, err := Load()
 		if err != nil {
