@@ -4,6 +4,14 @@ What changed for someone using the plugin. Dates are release dates.
 
 ## Unreleased
 
+- `agent: antigravity` (Google's Antigravity CLI, `agy`) runs under `backend: hc`,
+  with a model from `agy models`, such as `gemini-4-neon-medium`. Measured: it
+  reports working through its tool calls, done when it ends, blocked on a
+  permission and error on a failure, so a finished run is told from a stuck
+  one. Each run trusts its own folder for that session, since agy would
+  otherwise ask in every new worktree, unless `agent_args` has a `--settings`
+  of its own. agy runs a model name it doesn't know on its default model
+  instead of failing.
 - The login service no longer leaves every 30 seconds when the TUI plugin is
   still installed but disabled: a disabled plugin's binary is not the
   installed one.

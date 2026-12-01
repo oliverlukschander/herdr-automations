@@ -3,12 +3,14 @@ package host
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -49,11 +51,8 @@ type hcHost struct {
 // in the run's history as soon as it is running. hc takes the prompt with the
 // launch, so there is no separate submit step to keep apart.
 func (h *hcHost) Provision(a config.Automation) (Session, error) {
-	argv, err := hcArgv(a, h.home)
-	if err != nil {
-		return Session{}, err
-	}
 	space, cwd := newID("sp"), a.Repo
+	var err error
 	switch a.Workspace {
 	case config.WorkspaceWorktree:
 		cwd, err = h.worktree(a)
@@ -65,6 +64,10 @@ func (h *hcHost) Provision(a config.Automation) (Session, error) {
 	case config.WorkspaceRoot:
 	default:
 		return Session{}, fmt.Errorf("unknown workspace mode %q", a.Workspace)
+	}
+	argv, err := hcArgv(a, h.home, cwd)
+	if err != nil {
+		return Session{}, err
 	}
 	// An id the app does not know becomes a new space or tab, unnamed, so it
 	// is called after its folder and nests under its repo.
@@ -178,11 +181,11 @@ func (h *hcHost) exitOutcome(s Session, a config.Automation) error {
 	return fmt.Errorf("the agent exited before finishing")
 }
 
-// hcArgv is what hc runs: a command through sh, a template and its task, or
-// the agent with its flags and the prompt as its first message, Claude Code
-// as its Claude account (account.go). hc takes no environment, so a
-// command's report path goes in through env.
-func hcArgv(a config.Automation, home string) ([]string, error) {
+// hcArgv is what hc runs in cwd: a command through sh, a template and its
+// task, or the agent with its flags and the prompt as its first message,
+// Claude Code as its Claude account (account.go). hc takes no environment,
+// so a command's report path goes in through env.
+func hcArgv(a config.Automation, home, cwd string) ([]string, error) {
 	if a.Command != "" {
 		argv := []string{"sh", "-c", a.Command}
 		if a.ReportPath != "" {
@@ -196,8 +199,32 @@ func hcArgv(a config.Automation, home string) ([]string, error) {
 	if !config.KindTakesPromptArg(a.Agent) {
 		return nil, fmt.Errorf("agent %q cannot take its prompt under backend: hc yet", a.Agent)
 	}
+	if a.Agent == "antigravity" {
+		return agyArgv(a, cwd), nil
+	}
 	argv := append(launcher(a, home), agentArgs(a)...)
 	return append(argv, a.Prompt), nil
+}
+
+// agyArgv starts antigravity, as Herdr's program table (whose keys the panel
+// writes) names agy. agy takes its first message as -i (--prompt-interactive),
+// which keeps it open after the turn as the others are. It asks whether to
+// trust any folder its settings don't list exactly, parents not counting
+// (measured 2026-12-01), so every run's new worktree would sit on that
+// question until its timeout: it trusts the run's own folder, for this
+// session only. A --settings in agent_args replaces that one, as agy keeps
+// only the last.
+func agyArgv(a config.Automation, cwd string) []string {
+	argv := []string{"agy"}
+	if !slices.ContainsFunc(a.AgentArgs, isSettingsFlag) {
+		trust, _ := json.Marshal(map[string][]string{"trustedWorkspaces": {cwd}})
+		argv = append(argv, "--settings", string(trust))
+	}
+	return append(append(argv, agentArgs(a)...), "-i", a.Prompt)
+}
+
+func isSettingsFlag(arg string) bool {
+	return arg == "--settings" || strings.HasPrefix(arg, "--settings=")
 }
 
 var appSlugRe = regexp.MustCompile(`[^A-Za-z0-9._-]+`)

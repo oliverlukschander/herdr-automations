@@ -2,6 +2,7 @@ package host
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -285,6 +286,35 @@ func TestHCStartsClaudeCodeAsItsAccount(t *testing.T) {
 		}
 		if got := strings.Join(f.argv, "|"); got != c.want {
 			t.Errorf("%+v: argv %q, want %q", c, got, c.want)
+		}
+	}
+}
+
+// antigravity is Herdr's name for agy, which takes its first message as -i and
+// asks to trust any folder its settings don't list: a run trusts its own
+// worktree, unless agent_args brings a --settings of its own.
+func TestHCStartsAntigravityAsAgyTrustingItsFolder(t *testing.T) {
+	cases := []struct {
+		args []string
+		want string
+	}{
+		{nil, `agy|--settings|{"trustedWorkspaces":["%s"]}|--model|gemini-4-neon-medium|-i|Triage the issues`},
+		{[]string{"--settings", "{}"}, `agy|--model|gemini-4-neon-medium|--settings|{}|-i|Triage the issues`},
+		{[]string{"--settings={}"}, `agy|--model|gemini-4-neon-medium|--settings={}|-i|Triage the issues`},
+	}
+	for _, c := range cases {
+		f := &fakeHC{}
+		a := hcAutomation()
+		a.Agent, a.Model, a.AgentArgs = "antigravity", "gemini-4-neon-medium", c.args
+		if _, err := newHCTest(f).Provision(a); err != nil {
+			t.Fatal(err)
+		}
+		want := c.want
+		if strings.Contains(want, "%s") {
+			want = fmt.Sprintf(want, f.worktree[2])
+		}
+		if got := strings.Join(f.argv, "|"); got != want {
+			t.Errorf("%v: argv %q, want %q", c.args, got, want)
 		}
 	}
 }
